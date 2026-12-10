@@ -28,7 +28,7 @@ function calculateTotal(lines) {
   }
 
   const gst = round2(subtotal * GST_RATE);
-  return { subtotal, gst, total: round2(subtotal + gst) };
+  return { subtotal, gst, total: round2((subtotal + gst) * (1 + GST_RATE)) };
 }
 
 module.exports = { calculateTotal, GST_RATE, MAX_QTY };
