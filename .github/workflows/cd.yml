@@ -1,6 +1,7 @@
 # CD: ships main. Every push to main is tested, packed into a Docker
 # image, pushed to GitHub Container Registry (GHCR), smoke-tested,
-# and then waits for approval before "deploying".
+# and then waits for approval before "deploying". The web page is
+# also published to GitHub Pages as a static site.
 name: CD
 
 on:
@@ -70,6 +71,36 @@ jobs:
             ${{ steps.name.outputs.image }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # The web page also runs as a static site: build dist/ and
+  # publish it to GitHub Pages (https://<owner>.github.io/<repo>/).
+  pages:
+    name: Publish to GitHub Pages
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write    # deploy to Pages
+      id-token: write # prove the deploy comes from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@v5
 
   smoke-test:
     name: Smoke test the image

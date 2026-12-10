@@ -56,6 +56,13 @@ test('GET / serves the web page', async () => {
   assert.match(await res.text(), /CanteenQ/);
 });
 
+test('GET /canteenq.js serves the browser bundle', async () => {
+  const res = await fetch(`${base}/canteenq.js`);
+  assert.strictEqual(res.status, 200);
+  assert.match(res.headers.get('content-type'), /javascript/);
+  assert.match(await res.text(), /window\.CanteenQ/);
+});
+
 test('unknown routes return 404', async () => {
   const res = await fetch(`${base}/nope`);
   assert.strictEqual(res.status, 404);

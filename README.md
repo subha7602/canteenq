@@ -13,9 +13,10 @@ This repo has **no CI/CD workflow and no Dockerfile on purpose**. Adding them is
 | `server.js` | HTTP server: web page, menu API and orders API |
 | `src/menu.js` | The canteen menu |
 | `src/order.js` | Bill calculation with 5% GST |
-| `public/index.html` | The ordering web page |
+| `src/bundle.js` | Wraps the menu and bill code for the browser (`canteenq.js`) |
+| `public/index.html` | The ordering web page (works with or without the server) |
 | `test/` | Unit and API tests (Node's built-in test runner) |
-| `scripts/build.js` | Build step: copies `public/` to `dist/` |
+| `scripts/build.js` | Build step: creates the static site in `dist/` |
 | `eslint.config.js` | Lint rules |
 
 ## Run it locally
@@ -29,6 +30,12 @@ npm start
 ```
 
 Then open http://localhost:3000.
+
+## Live site
+
+The page runs the menu and bill code in the browser, so `dist/` is a complete static site. CD publishes it to GitHub Pages on every push to `main`: https://subha7602.github.io/canteenq/
+
+Orders placed there are not sent anywhere. Order numbers are counted per browser.
 
 ## Scripts
 

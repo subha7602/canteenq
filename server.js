@@ -3,8 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { getMenu } = require('./src/menu');
 const { calculateTotal } = require('./src/order');
+const { browserScript } = require('./src/bundle');
 
 const INDEX_HTML = path.join(__dirname, 'public', 'index.html');
+const BROWSER_JS = browserScript();
 const MAX_BODY_BYTES = 100_000;
 
 let nextOrderId = 1;
@@ -52,6 +54,11 @@ function createApp() {
       if (req.method === 'GET' && pathname === '/') {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         return fs.createReadStream(INDEX_HTML).pipe(res);
+      }
+
+      if (req.method === 'GET' && pathname === '/canteenq.js') {
+        res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+        return res.end(BROWSER_JS);
       }
 
       return sendJson(res, 404, { error: 'Not found' });

@@ -48,7 +48,10 @@
     <p id="msg" aria-live="polite"></p>
   </aside>
 </main>
+<script src="canteenq.js"></script>
 <script>
+  // Menu and bill come from canteenq.js (the same code as src/),
+  // so the page works as a static site with no server.
   const cart = {};
   let menu = [];
   const rupees = (n) => '₹' + n.toFixed(2).replace(/\.00$/, '');
@@ -104,18 +107,22 @@
     $('place').disabled = subtotal === 0;
   }
 
-  $('place').addEventListener('click', async () => {
-    const items = Object.entries(cart).filter(([, qty]) => qty > 0).map(([id, qty]) => ({ id, qty }));
-    $('msg').textContent = 'Placing order...';
+  // Order numbers are kept per browser. Storage can be blocked
+  // (private windows), so fall back to counting from 1.
+  function nextOrderId() {
+    let id = 1;
     try {
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Order failed');
-      $('msg').textContent = 'Order #' + data.orderId + ' placed. Total ' + rupees(data.total) + '. Collect it at the counter.';
+      id = Number(localStorage.getItem('canteenq-last-order') || 0) + 1;
+      localStorage.setItem('canteenq-last-order', String(id));
+    } catch { /* storage unavailable */ }
+    return id;
+  }
+
+  $('place').addEventListener('click', () => {
+    const items = Object.entries(cart).filter(([, qty]) => qty > 0).map(([id, qty]) => ({ id, qty }));
+    try {
+      const bill = CanteenQ.calculateTotal(items);
+      $('msg').textContent = 'Order #' + nextOrderId() + ' placed. Total ' + rupees(bill.total) + '. Collect it at the counter.';
       for (const id of Object.keys(cart)) cart[id] = 0;
       renderMenu();
       renderCart();
@@ -124,10 +131,13 @@
     }
   });
 
-  fetch('/api/menu')
-    .then((res) => res.json())
-    .then((data) => { menu = data; renderMenu(); renderCart(); })
-    .catch(() => { $('menu').textContent = 'Could not load the menu. Is the server running?'; });
+  if (window.CanteenQ) {
+    menu = CanteenQ.getMenu();
+    renderMenu();
+    renderCart();
+  } else {
+    $('menu').textContent = 'Could not load the menu.';
+  }
 </script>
 </body>
 </html>
