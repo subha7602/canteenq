@@ -1,0 +1,22 @@
+{
+  "name": "canteenq",
+  "version": "1.0.0",
+  "description": "Order canteen food before the lunch bell and skip the queue. Demo app for CI/CD and Docker training.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "lint": "eslint .",
+    "build": "node scripts/build.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
+  }
+}
